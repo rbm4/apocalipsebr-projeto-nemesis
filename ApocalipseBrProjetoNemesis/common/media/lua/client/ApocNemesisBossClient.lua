@@ -298,6 +298,129 @@ end
 
 Events.OnServerCommand.Add(onNemesisConvertCommand)
 
+local isNemesisOutfit
+
+-- ============================================================================
+-- Late contact sync: a client can miss the one-time NemesisConvert broadcast if
+-- the boss was spawned for another player before this client loaded/met it.
+-- When we later see or hit a Nemesis-looking zombie without the local module
+-- stamp, ask the server to replay the NemesisConvert payload just to us.
+-- ============================================================================
+
+local PendingNemesisSyncRequests = {}
+local NEMESIS_SYNC_COOLDOWN_HOURS = 0.003 -- ~10.8 seconds
+
+local function isNemesisClientSynced(zombie)
+    if not zombie or zombie:isDead() then
+        return true
+    end
+
+    local modData = zombie:getModData()
+    return modData.Apocalipse_TSY_ForceModuleId == "nemesis" and
+               modData.Apocalipse_TSY_ToughnessType == "tough" and
+               modData.Apocalipse_TSY_AssignedPID ~= nil
+end
+
+local function getNemesisRequestKey(zombie)
+    if not zombie then
+        return nil
+    end
+
+    local onlineID = zombie:getOnlineID()
+    if onlineID and onlineID >= 0 then
+        return "oid:" .. tostring(onlineID)
+    end
+
+    local modData = zombie:getModData()
+    if modData.Apocalipse_TSY_AssignedPID then
+        return "pid:" .. tostring(modData.Apocalipse_TSY_AssignedPID)
+    end
+
+    if RegionManager and RegionManager.Shared and RegionManager.Shared.GetReliablePID then
+        return "pid:" .. tostring(RegionManager.Shared.GetReliablePID(zombie))
+    end
+
+    return nil
+end
+
+local function requestNemesisSync(zombie, reason)
+    if not zombie or zombie:isDead() or isNemesisClientSynced(zombie) then
+        return
+    end
+
+    local outfitName = zombie:getOutfitName()
+    local modData = zombie:getModData()
+    if modData.Apocalipse_TSY_ForceModuleId ~= "nemesis" and not isNemesisOutfit(outfitName) then
+        return
+    end
+
+    local key = getNemesisRequestKey(zombie)
+    if not key then
+        return
+    end
+
+    local now = getGameTime():getWorldAgeHours()
+    local last = PendingNemesisSyncRequests[key]
+    if last and now - last < NEMESIS_SYNC_COOLDOWN_HOURS then
+        return
+    end
+    PendingNemesisSyncRequests[key] = now
+
+    local player = getPlayer()
+    if not player then
+        return
+    end
+
+    sendClientCommand(player, "ApocNemesisBoss", "RequestNemesisSync", {
+        zombieID = zombie:getOnlineID(),
+        pid = modData.Apocalipse_TSY_AssignedPID,
+        outfit = outfitName,
+        reason = reason
+    })
+end
+
+local function scanNearbyNemesisForSync()
+    local player = getPlayer()
+    if not player then
+        return
+    end
+
+    local cell = player:getCell()
+    local zombieList = cell and cell:getZombieList()
+    if not zombieList then
+        return
+    end
+
+    local sv = SandboxVars.ApocalipseBrProjetoNemesis
+    local range = (sv and sv.DetectionRange) or 80
+    local rangeSq = range * range
+    local px = player:getX()
+    local py = player:getY()
+
+    for i = 0, zombieList:size() - 1 do
+        local zombie = zombieList:get(i)
+        if zombie and not zombie:isDead() and not isNemesisClientSynced(zombie) then
+            local dx = zombie:getX() - px
+            local dy = zombie:getY() - py
+            if dx * dx + dy * dy <= rangeSq and isNemesisOutfit(zombie:getOutfitName()) then
+                requestNemesisSync(zombie, "nearby")
+            end
+        end
+    end
+end
+
+local nemesisSyncScanTick = 0
+local function onNemesisSyncTick()
+    nemesisSyncScanTick = nemesisSyncScanTick + 1
+    if nemesisSyncScanTick < 600 then
+        return
+    end
+    nemesisSyncScanTick = 0
+    scanNearbyNemesisForSync()
+end
+
+Events.OnTick.Add(onNemesisSyncTick)
+
 -- ============================================================================
 -- Prevent players from equipping Nemesis / MrX boss suits.
 -- The items still drop from zombie corpses and can be looted, but players
@@ -383,7 +506,7 @@ Events.OnClothingUpdated.Add(onClothingUpdated)
 -- extra-hits system) remains untouched.
 -- ============================================================================
 
-local function isNemesisOutfit(outfit)
+function isNemesisOutfit(outfit)
     if not outfit then
         return false
     end
@@ -469,6 +592,7 @@ local function onHitNemesisToughnessFailsafe(attacker, target, weapon, damage)
     if not instanceof(target, "IsoZombie") then
         return
     end
+    requestNemesisSync(target, "hit")
     scrubLeakedNemesisToughness(target)
 end
 

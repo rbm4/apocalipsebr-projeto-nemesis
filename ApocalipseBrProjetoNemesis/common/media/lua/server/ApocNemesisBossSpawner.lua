@@ -144,6 +144,73 @@ local function applyBossTuning(zombie)
     log("Applied boss tuning to Nemesis zombie")
 end
 
+local function buildNemesisConvertPayload(zombie, decisions, outfitName, assignedPID)
+    if not zombie or zombie:isDead() or not decisions then
+        return nil
+    end
+
+    local onlineID = zombie:getOnlineID()
+    if onlineID < 0 then
+        return nil
+    end
+
+    local payload = ZombieHelper.BuildConfirmPayload(onlineID, decisions)
+    payload.outfit = outfitName
+    payload.pid = assignedPID
+    return payload
+end
+
+local function sendNemesisConvertToPlayer(player, zombie, reason)
+    if not player or not zombie or zombie:isDead() then
+        return false
+    end
+
+    loadConfig()
+
+    local zombieData = zombie:getModData()
+    if not zombieData.ApocNemesisBoss then
+        local outfitName = zombie:getOutfitName()
+        if not outfitName or not Config.OutfitNameSet[outfitName] then
+            return false
+        end
+    end
+
+    local assignedPID = zombieData.Apocalipse_TSY_AssignedPID or ZombieHelper.GetPersistentID(zombie)
+    if not assignedPID then
+        return false
+    end
+
+    local globalData = ModData.getOrCreate("Apocalipse_TSY_ZombieStates")
+    if not globalData.zombies then
+        globalData.zombies = {}
+    end
+
+    local decisions = globalData.zombies[assignedPID]
+    if not decisions then
+        decisions = ZombieHelper.ResolveModuleOverrides(moduleID, math.floor(zombie:getX()), math.floor(zombie:getY()))
+        if not decisions then
+            return false
+        end
+        globalData.zombies[assignedPID] = decisions
+        zombieData.Apocalipse_TSY_AssignedPID = assignedPID
+    end
+
+    local outfitName = zombieData.ApocNemesisBossOutfitName or zombie:getOutfitName()
+    if not outfitName or not Config.OutfitNameSet[outfitName] then
+        outfitName = Config.OutfitNames[1]
+    end
+
+    local payload = buildNemesisConvertPayload(zombie, decisions, outfitName, assignedPID)
+    if not payload then
+        return false
+    end
+
+    sendServerCommand(player, "ApocNemesisBoss", "NemesisConvert", payload)
+    log("Sent NemesisConvert sync to " .. tostring(player:getUsername()) .. " for onlineID=" ..
+            tostring(zombie:getOnlineID()) .. " reason=" .. tostring(reason))
+    return true
+end
+
 local function scanLiveNemesis()
     local cell = getCell()
     if not cell then
@@ -262,14 +329,15 @@ local function processDelayedConverts()
             if zombie and not zombie:isDead() then
                 local onlineID = zombie:getOnlineID()
                 if onlineID >= 0 then
-                    local payload = ZombieHelper.BuildConfirmPayload(onlineID, entry.decisions)
                     -- Add the chosen outfit and assigned PID so the client can dress
                     -- the zombie locally and stamp the stable PID in modData.
-                    payload.outfit = entry.outfitName
-                    payload.pid = entry.assignedPID
-                    sendServerCommand("ApocNemesisBoss", "NemesisConvert", payload)
-                    log("Sent NemesisConvert for onlineID=" .. tostring(onlineID) .. " outfit=" ..
-                            tostring(entry.outfitName))
+                    local payload = buildNemesisConvertPayload(zombie, entry.decisions, entry.outfitName,
+                        entry.assignedPID)
+                    if payload then
+                        sendServerCommand("ApocNemesisBoss", "NemesisConvert", payload)
+                        log("Sent NemesisConvert for onlineID=" .. tostring(onlineID) .. " outfit=" ..
+                                tostring(entry.outfitName))
+                    end
                 end
             end
             -- Remove (swap with last)
@@ -300,6 +368,7 @@ local function convertToNemesis(zombie, player)
 
     -- Apply boss modData flags
     applyBossTuning(zombie)
+    zombie:getModData().ApocNemesisBossOutfitName = chosenOutfit
 
     -- Pre-cache module decisions so the regioes framework confirms correctly.
     -- When any client sends RequestZombieInfo the cache already contains the
@@ -399,6 +468,54 @@ local function onEveryOneMinute()
 end
 
 Events.EveryOneMinute.Add(onEveryOneMinute)
+
+local function findNemesisBySyncRequest(args)
+    if not args then
+        return nil
+    end
+
+    local zombieID = tonumber(args.zombieID)
+    if zombieID then
+        local zombie = ZombieHelper.FindZombieByOnlineID(zombieID)
+        if zombie then
+            return zombie
+        end
+    end
+
+    local requestedPID = args.pid and tostring(args.pid) or nil
+    if not requestedPID then
+        return nil
+    end
+
+    local cell = getCell()
+    local zombies = cell and cell:getZombieList()
+    if not zombies then
+        return nil
+    end
+
+    for i = 0, zombies:size() - 1 do
+        local zombie = zombies:get(i)
+        if zombie and not zombie:isDead() and ZombieHelper.GetReliablePID(zombie) == requestedPID then
+            return zombie
+        end
+    end
+    return nil
+end
+
+local function onNemesisClientCommand(module, command, player, args)
+    if module ~= "ApocNemesisBoss" or command ~= "RequestNemesisSync" then
+        return
+    end
+
+    local zombie = findNemesisBySyncRequest(args)
+    if not zombie then
+        return
+    end
+
+    sendNemesisConvertToPlayer(player, zombie, args and args.reason or "request")
+end
+
+Events.OnClientCommand.Add(onNemesisClientCommand)
 
 -- ============================================================================
 -- Register Nemesis as a zombie module with the regioes framework.
