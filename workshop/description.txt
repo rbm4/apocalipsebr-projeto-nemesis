@@ -53,7 +53,35 @@ Nemesis has a full 3D positional audio system. All vanilla zombie sounds are [b]
 [*] [b]Grunts[/b] - plays when Nemesis takes a hit (2 variants, 50% chance), audible within 40 tiles.
 [/list]
 
+
+[h2]New features (14/08/2026)[/h2]
+
+Nemesis roars also create an AI sound pulse that can attract nearby zombies, making the fight messier, and harder to ignore.
+
 All sound ranges, cooldowns, and chances are configurable through Sandbox Options. You can tune or mute any layer.
+
+[hr][/hr]
+
+[h2]Boss Corpse & Loot[/h2]
+
+When Nemesis dies:
+
+[list]
+[*] Nemesis can roll up to [b]3 bonus loot items[/b] from a weighted loot table.
+[*] Ammo boxes, magazines, weapons, Resident Evil gear, and rare ammo cartons can appear depending on the roll.
+[*] Ammo cartons have the lowest drop chance because they are the rarest reward tier.
+[/list]
+
+[h3]Optional Bonus Drops[/h3]
+
+Some loot entries are soft-integrations with other ApocalipseBR mods. These mods are [b]not required[/b]. If you do not have them installed, their item IDs are skipped safely and Nemesis simply rolls from the items that exist in your mod list.
+
+[list]
+[*] If you have [b]Raccoon City B42[/b], Nemesis can also drop items such as Samurai Edge magazines, Adapter Clips, Resident Evil backpacks/suspenders, and special Raccoon City weapons.
+[*] If you have [b]ZVirus Vaccine / LabItems[/b], Nemesis also drops biological lab loot: one high-quality infected human brain and 3–10 infected blood samples.
+[/list]
+
+This keeps Projeto Nemesis compatible with servers that do not run those extra mods while still rewarding players with thematic crossover loot when they are installed.
 
 [hr][/hr]
 
@@ -78,19 +106,6 @@ Everything is tunable from the server sandbox settings page:
 [tr][td]Cooldown Scale by Players[/td][td]Off[/td][td]Add extra cooldown cycles per online player[/td][/tr]
 [tr][td]Debug[/td][td]Off[/td][td]Print spawn/pressure logs to server console[/td][/tr]
 [/table]
-
-[hr][/hr]
-
-[h2]Admin Commands[/h2]
-
-Admins can manually summon a Nemesis or Mr. X at any coordinates (though this fails to summon the zombie sometimes and i couldn't figure out why):
-
-[code]
-/createhorde2 -x 10600 -y 9800 -z 0 -count 1 -outfit Nemesis -health 4.5
-/createhorde2 -x 10600 -y 9800 -z 0 -count 1 -outfit MrX -health 2.0
-[/code]
-
-There's one detail about summoning them by hand is that the code that spawns it contains a set of properties that are set to the zombie during the conversion of a normal zombie into nemesis, there is no way for me to hook into the spawn zombie command, use this as a command to test the outfit, but summoning this way will not apply any of the Nemesis actual features like sprinting or the sounds. It is a technical limitation of the engine that would make everything just harder to code.
 
 [hr][/hr]
 
@@ -121,7 +136,9 @@ No knwon issues are in place anymore, if you have any issue feel free to share!
 
 [h2]Future planned features[/h2]
 [list]
-[*] Rare items drop table: guns, ammo, armor, etc
+[*] [IMPLEMENTED] Rare item drop table: guns, ammo, magazines, optional crossover loot, and rare cartons.
+[*] [IMPLEMENTED] Nemesis corpse cleanup: keeps the boss suit and removes immersion-breaking underwear/clothing.
+[*] [IMPLEMENTED] Nemesis roar attraction: roars can pull nearby zombies through the game's AI sound system.
 [/list]
 
 [h2]Credits[/h2]

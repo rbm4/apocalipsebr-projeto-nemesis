@@ -4,6 +4,8 @@ end
 
 require "RegionManager_ZombieModules"
 local ZombieHelper = require "RegionManager_ZombieServerHelper"
+require "ApocNemesisBossLoot"
+require "ApocNemesisBossRoarAttract"
 local moduleID = "nemesis"
 
 ApocNemesisBoss = ApocNemesisBoss or {}
@@ -398,6 +400,11 @@ local function convertToNemesis(zombie, player)
             -- changes. Clients will read this instead of computing from
             -- getPersistentOutfitID() (which changes after dressInPersistentOutfit).
             zombie:getModData().Apocalipse_TSY_AssignedPID = pid
+
+            if ApocNemesisBoss.Loot and ApocNemesisBoss.Loot.ApplyToZombie then
+                local added = ApocNemesisBoss.Loot.ApplyToZombie(zombie)
+                log("Queued " .. tostring(added) .. " Nemesis death loot item(s)")
+            end
 
             -- Schedule a delayed NemesisConvert broadcast so that clients
             -- dress the zombie locally and apply the full module properties.
