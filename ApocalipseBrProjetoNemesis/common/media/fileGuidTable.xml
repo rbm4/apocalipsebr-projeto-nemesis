@@ -10,4 +10,14 @@
 		<guid>bfda5571-3e61-46c0-9ca4-e4022835f781</guid>
 	</files>
 
+	<files>
+		<path>media/clothing/clothingItems/NemesisAppearance.xml</path>
+		<guid>8c64fa86-6642-4bcb-a65f-1e2c73c18efd</guid>
+	</files>
+
+	<files>
+		<path>media/clothing/clothingItems/MrXAppearance.xml</path>
+		<guid>af85496f-caea-4731-abff-3c44e1ded253</guid>
+	</files>
+
 </fileGuidTable>

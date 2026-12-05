@@ -32,6 +32,8 @@ The tuning values live at the top of [apocalipsebrnemesisboss/common/media/lua/s
 
 ## Manual summon
 
+On a multiplayer debug client with BPLib active, admins can right-click the world and choose **ApocalipseBR Debug Tools → Spawn Nemesis Now**. The server verifies admin access and looks for a free adjacent tile on the player's floor. The action skips the pressure roll and targets the requesting admin.
+
 Use the built-in admin command with the `Nemesis` outfit name:
 
 ```text

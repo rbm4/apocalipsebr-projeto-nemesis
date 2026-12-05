@@ -104,6 +104,7 @@ local function registerNemesisClientModule()
     RegionManager.ZombieModules.register({
         id = "nemesis",
         outfitNames = outfitNames,
+        protectFirstHit = true,
         stats = {}, -- stats are applied server-side; this is for client lookup only
         sounds = {
             suppressVanilla = true,
@@ -140,6 +141,15 @@ local function registerNemesisClientModule()
 end
 
 Events.OnGameBoot.Add(registerNemesisClientModule)
+-- Multiplayer sandbox settings arrive after game boot.
+if RegionManager.ZombieModuleClient.getHitModule then
+    local function reloadModuleSettings()
+        configLoaded = false
+        registerNemesisClientModule()
+    end
+    Events.OnConnected.Add(reloadModuleSettings)
+    if Events.OnSandboxOptionsChanged then Events.OnSandboxOptionsChanged.Add(reloadModuleSettings) end
+end
 
 -- ============================================================================
 -- NemesisConvert handler: receives the custom command from the server when a
@@ -296,7 +306,9 @@ local function onNemesisConvertCommand(module, command, args)
     end
 end
 
-Events.OnServerCommand.Add(onNemesisConvertCommand)
+if not RegionManager.ZombieModuleClient.getHitModule then
+    Events.OnServerCommand.Add(onNemesisConvertCommand)
+end
 
 local isNemesisOutfit
 
@@ -419,7 +431,9 @@ local function onNemesisSyncTick()
     scanNearbyNemesisForSync()
 end
 
-Events.OnTick.Add(onNemesisSyncTick)
+if not RegionManager.ZombieModuleClient.getHitModule then
+    Events.OnTick.Add(onNemesisSyncTick)
+end
 
 -- ============================================================================
 -- Prevent players from equipping Nemesis / MrX boss suits.
@@ -592,7 +606,7 @@ local function onHitNemesisToughnessFailsafe(attacker, target, weapon, damage)
     if not instanceof(target, "IsoZombie") then
         return
     end
-    requestNemesisSync(target, "hit")
+    if not RegionManager.ZombieModuleClient.getHitModule then requestNemesisSync(target, "hit") end
     scrubLeakedNemesisToughness(target)
 end
 
