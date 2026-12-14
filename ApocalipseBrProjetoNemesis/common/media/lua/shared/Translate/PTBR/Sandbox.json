@@ -18,6 +18,8 @@
     "Sandbox_ApocalipseBrProjetoNemesis_SpawnAttempts_tooltip": "Número de locais aleatórios testados para encontrar um quadrado válido de spawn. Aumente se o boss não conseguir spawnar em áreas densas. Padrão: 24.",
     "Sandbox_ApocalipseBrProjetoNemesis_BossMaxHits": "Golpes Antes de Dano",
     "Sandbox_ApocalipseBrProjetoNemesis_BossMaxHits_tooltip": "Número de golpes que o boss absorve antes de receber dano real. Valores maiores tornam o boss mais difícil de matar. Padrão: 10.",
+    "Sandbox_ApocalipseBrProjetoNemesis_BarricadeDamage": "Dano a Barricadas",
+    "Sandbox_ApocalipseBrProjetoNemesis_BarricadeDamage_tooltip": "Dano extra que o Nemesis causa a uma barricada por golpe. Use 0 para desativar o dano extra. Padrão: 40.",
     "Sandbox_ApocalipseBrProjetoNemesis_Debug": "Log de Debug",
     "Sandbox_ApocalipseBrProjetoNemesis_Debug_tooltip": "Ativar mensagens de debug no console do servidor. Útil para investigar o comportamento de spawn. Padrão: desativado.",
     "Sandbox_ApocalipseBrProjetoNemesis_DetectionRange": "Alcance de Detecção",

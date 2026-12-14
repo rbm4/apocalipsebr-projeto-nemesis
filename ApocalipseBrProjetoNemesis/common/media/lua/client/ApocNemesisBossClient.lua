@@ -133,7 +133,8 @@ local function registerNemesisClientModule()
             detectionRange = detectionRange,
             smashObstacles = true,
             smashCooldownTicks = 50,
-            smashDamage = 40
+            smashDamage = 40,
+            smashBarricadeDamage = sv and sv.BarricadeDamage or 40
         }
     })
 

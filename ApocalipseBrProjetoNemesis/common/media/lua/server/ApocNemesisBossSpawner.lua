@@ -68,6 +68,7 @@ local function loadConfig()
     Config.SpawnMaxDistance = sv.SpawnMaxDistance or 45
     Config.BossHealth = sv.BossHealth or 4.5
     Config.BossMaxHits = sv.BossMaxHits or 10
+    Config.BarricadeDamage = sv.BarricadeDamage or 40
     Config.Debug = sv.Debug or false
     Config._loaded = true
 end
@@ -620,7 +621,8 @@ local function registerNemesisModule()
             detectionRange = 80,
             smashObstacles = true,
             smashCooldownTicks = 50,
-            smashDamage = 40
+            smashDamage = 40,
+            smashBarricadeDamage = Config.BarricadeDamage or 40
         }
     })
 end

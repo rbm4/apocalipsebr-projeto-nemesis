@@ -86,6 +86,16 @@ option ApocalipseBrProjetoNemesis.BossMaxHits
     translation = ApocalipseBrProjetoNemesis_BossMaxHits,
 }
 
+option ApocalipseBrProjetoNemesis.BarricadeDamage
+{
+    type = integer,
+    min = 0,
+    max = 10000,
+    default = 40,
+    page = ApocalipseBrProjetoNemesis,
+    translation = ApocalipseBrProjetoNemesis_BarricadeDamage,
+}
+
 option ApocalipseBrProjetoNemesis.Debug
 {
     type = boolean,

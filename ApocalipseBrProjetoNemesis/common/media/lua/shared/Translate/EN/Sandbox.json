@@ -18,6 +18,8 @@
     "Sandbox_ApocalipseBrProjetoNemesis_SpawnAttempts_tooltip": "Number of random locations tried to find a valid spawn square. Increase if boss fails to spawn in dense areas. Default: 24.",
     "Sandbox_ApocalipseBrProjetoNemesis_BossMaxHits": "Boss Hits Before Damage",
     "Sandbox_ApocalipseBrProjetoNemesis_BossMaxHits_tooltip": "Number of hits the boss can absorb before taking actual damage. Higher values make the boss harder to kill. Default: 10.",
+    "Sandbox_ApocalipseBrProjetoNemesis_BarricadeDamage": "Barricade Damage",
+    "Sandbox_ApocalipseBrProjetoNemesis_BarricadeDamage_tooltip": "Bonus damage Nemesis deals to a barricade per smash. Set to 0 to disable the bonus. Default: 40.",
     "Sandbox_ApocalipseBrProjetoNemesis_Debug": "Debug Logging",
     "Sandbox_ApocalipseBrProjetoNemesis_Debug_tooltip": "Enable debug messages in the server console. Useful for troubleshooting spawn behavior. Default: off.",
     "Sandbox_ApocalipseBrProjetoNemesis_DetectionRange": "Detection Range",
